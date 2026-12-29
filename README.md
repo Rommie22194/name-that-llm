@@ -20,6 +20,7 @@ These are 5-fold cross-validation scores on prompts the models did not see in tr
 - A plain weighted average did better than stacking (0.563 against 0.548), and adding DeBERTa did not help.
 - Removing punctuation keeps 89% of the character model's score, and hiding all content words keeps 85%.
 - With only the first 30 words, about half of the score is left.
+- Short texts cause the most errors: the best combination is right on 43% of texts of up to 60 words and on 71% of texts over 180 words. The type of prompt makes little difference.
 - The best combination names the right provider 82% of the time. Models from the same provider are the hardest to tell apart.
 
 ## Files
@@ -32,6 +33,7 @@ These are 5-fold cross-validation scores on prompts the models did not see in tr
 | `02b_deberta.ipynb` | Fine-tunes DeBERTa-v3-base on the same data and folds. Balanced accuracy 0.425 in 5-fold cross-validation. On the two folds where both were trained, outside data raised it from 0.284 to 0.431 |
 | `03_ensemble.ipynb` | Combines TF-IDF, Qwen and DeBERTa by weighted averaging and by stacking. Takes about 35 minutes on a Kaggle CPU |
 | `04_submission.ipynb` | Applies the best combination to the Kaggle test set. Needs two T4 GPUs |
+| `05_prompt_errors.ipynb` | Shows which texts and prompts the best combination gets wrong. Runs on a Kaggle CPU in about a minute |
 | `figures/` | Charts produced by the first notebook |
 
 The notes inside the notebooks are in Thai.
@@ -42,7 +44,7 @@ The same notebooks are public on Kaggle: [01](https://www.kaggle.com/code/rommie
 
 The data comes from the Kaggle competition [Name That LLM](https://www.kaggle.com/competitions/name-that-llm) (CC BY-SA 4.0) and is not included here. To run the notebooks, join the competition and attach its data on Kaggle.
 
-Notebooks 2, 2b, 3 and 4 also use a sample of the [Name That LLM Open Pool](https://www.kaggle.com/datasets/crtproduction/name-that-llm-open-pool) by Carrot Production (CC BY-SA 4.0), which is not included either.
+Notebooks 2, 2b, 3 and 4 also use a sample of the [Name That LLM Open Pool](https://www.kaggle.com/datasets/crtproduction/name-that-llm-open-pool) by Carrot Production (CC BY-SA 4.0), which is not included either. Notebook 5 uses the [reconstructed prompts](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed) by pjmathematician (CC BY-SA 4.0).
 
 ## AI assistance
 

@@ -12,6 +12,7 @@ A small authorship attribution study on 18 language models, using data from the 
 - Without outside data, a linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test.
 - Removing all punctuation lowers the score of the character model from 0.308 to 0.275. Hiding every content word lowers it to 0.263. Most of the signal survives both edits.
 - Text length matters more. With only the first 30 words, the score falls to 0.160.
+- Short texts cause the most errors. The best combination is right on 43% of texts of up to 60 words and on 71% of texts over 180 words. The type of prompt makes little difference.
 - Telling sibling models apart is the hard part. The best combination names the right **provider** 82% of the time, and 59% of its errors stay inside the right provider, against 17.5% expected if errors were random.
 
 ## 1. Question
@@ -212,7 +213,30 @@ Two details differ from cross-validation. The submitted models were trained on a
 
 The fine-tuned model is better at finding the provider, but telling siblings apart remains the main problem. All three models (TF-IDF with outside data, Qwen and DeBERTa) are wrong on the same 735 passages, 27% of the data.
 
-### 5.7 Comparison with other work
+### 5.7 Which texts and prompts go wrong
+
+This section looks at the cross-validation errors of the best combination. Scores here are plain accuracy.
+
+**Short texts are the main problem.** Accuracy rises steadily with length:
+
+| Words | Texts | Accuracy | Right provider |
+|---|---|---|---|
+| Up to 60 | 581 | 0.427 | 0.738 |
+| 61 to 90 | 619 | 0.519 | 0.779 |
+| 91 to 120 | 417 | 0.564 | 0.856 |
+| 121 to 150 | 331 | 0.616 | 0.837 |
+| 151 to 180 | 288 | 0.635 | 0.892 |
+| Over 180 | 463 | 0.708 | 0.901 |
+
+Texts of up to 90 words are 44% of the data and about 53% of the errors.
+
+**The prompt itself matters little.** Accuracy per prompt ranges from 0.17 to 0.89, but each prompt has only about 18 texts, so a wide spread is expected by chance. The standard deviation between prompts is 0.109. Shuffling the right and wrong answers among the texts of each model gives 0.108 on average (p = 0.41).
+
+The prompts are not published, so their types come from [labels by pjmathematician](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed), where a language model guessed each prompt from its answers. Among topics with at least 10 prompts, accuracy goes from 0.483 for computer science to 0.611 for history. Computer science is lower than the rest (p = 0.018), but about 20 groups were tested, so this is weak evidence.
+
+**Closeness to the outside data may matter.** Prompts whose texts share more words with the outside data were easier (rank correlation 0.31, p < 0.001). Accuracy was 0.524 in the lowest third and 0.602 in the highest. Text length was not separated out, so part of this may be a length effect.
+
+### 5.8 Comparison with other work
 
 A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) reports 0.607 from an SVM with fine-tuned 4B and 8B models trained on 150,000 to 186,000 outside texts, and more with further models. Folds and data differ, so the numbers are not directly comparable, but they suggest that more outside data and larger models would raise the score further.
 
@@ -224,6 +248,7 @@ A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) r
 - The intervals cover the choice of prompts, but not the randomness of the fold split.
 - The 0.563 combination was the best of several that were compared on the same data, so its score may be slightly high. The Kaggle public test gave 0.516, which is the safer estimate for new texts.
 - The filter for outside texts that are close to the competition data compares words. It can miss texts that answer the same prompt in different words.
+- The prompt types in 5.7 are guesses by a language model, not the real prompts.
 - Each fine-tuned model was trained once, with one random seed.
 - Even 0.563 is far too low to accuse anyone of using a certain model.
 
@@ -244,6 +269,7 @@ Run the notebooks on Kaggle in this order, with the competition data attached:
 | `02b_deberta.ipynb` | Output of 01, Open Pool | GPU T4 x2, internet on | 1.4 hours |
 | `03_ensemble.ipynb` | Outputs of 01, 02 and 02b | CPU, internet off | 34 minutes |
 | `04_submission.ipynb` | Output of 02, Qwen 3 (4b) from Kaggle Models | GPU T4 x2, internet off | 8 minutes on the sample rows, under 30 minutes on the full test |
+| `05_prompt_errors.ipynb` | Outputs of 01, 02 and 03, and the [reconstructed prompts](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed) | CPU, internet off | 1 minute |
 
 ## Notes
 
