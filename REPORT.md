@@ -6,7 +6,7 @@ A small authorship attribution study on 18 language models, using data from the 
 
 ## Summary
 
-- The best result is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. Guessing gives 0.056.
+- The best result is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. It scored **0.516** on the Kaggle public test. Guessing gives 0.056.
 - Outside data mattered most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
 - Weighted averaging did better than stacking, and adding DeBERTa did not help.
 - Without outside data, a linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test.
@@ -183,7 +183,18 @@ The versions without outside data were trained on two folds only, to save GPU ti
 - **Averaging did better than stacking.** Stacking has many more numbers to learn from about 2,160 passages, which may be why.
 - **DeBERTa did not help.** It changed the weighted score by -0.003 [-0.006, +0.000] and received a weight of 0.06.
 
-### 5.5 What is still hard
+### 5.5 Score on the Kaggle test
+
+| Model | Cross-validation | Kaggle public test | Difference |
+|---|---|---|---|
+| Word, character and style features | 0.365 | 0.346 | -0.019 |
+| Weighted: TF-IDF + outside data, Qwen | 0.563 | **0.516** | -0.047 |
+
+The combination is still far ahead of the simple features, but it lost more than they did, and 0.516 is below the 95% interval from cross-validation (0.546 to 0.580). That interval only covers the choice of prompts, not a change in the data. Two possible reasons are that the test set does not contain the same number of texts from each model, and that the combination was the best of several compared on the same folds. This study does not test either. [Another team](https://www.kaggle.com/competitions/name-that-llm/discussion/767293) reports a similar drop of 0.03 to 0.04.
+
+Two details differ from cross-validation. The submitted models were trained on all the competition data, and Qwen ran in 16-bit instead of 4-bit. On 900 passages, both versions scored 0.512 and gave the same answer 85% of the time.
+
+### 5.6 What is still hard
 
 | | Right provider | Errors within the right provider |
 |---|---|---|
@@ -201,7 +212,7 @@ The versions without outside data were trained on two folds only, to save GPU ti
 
 The fine-tuned model is better at finding the provider, but telling siblings apart remains the main problem. All three models (TF-IDF with outside data, Qwen and DeBERTa) are wrong on the same 735 passages, 27% of the data.
 
-### 5.6 Comparison with other work
+### 5.7 Comparison with other work
 
 A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) reports 0.607 from an SVM with fine-tuned 4B and 8B models trained on 150,000 to 186,000 outside texts, and more with further models. Folds and data differ, so the numbers are not directly comparable, but they suggest that more outside data and larger models would raise the score further.
 
@@ -211,7 +222,7 @@ A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) r
 - The experiments in 4.2 use only the character model, not the combined one.
 - Hiding content words still leaves sentence length, word order and punctuation visible, so that edit does not isolate function words alone.
 - The intervals cover the choice of prompts, but not the randomness of the fold split.
-- The 0.563 combination was the best of several that were compared on the same data, so its score may be slightly high. It has not been scored on the Kaggle test.
+- The 0.563 combination was the best of several that were compared on the same data, so its score may be slightly high. The Kaggle public test gave 0.516, which is the safer estimate for new texts.
 - The filter for outside texts that are close to the competition data compares words. It can miss texts that answer the same prompt in different words.
 - Each fine-tuned model was trained once, with one random seed.
 - Even 0.563 is far too low to accuse anyone of using a certain model.
@@ -232,6 +243,7 @@ Run the notebooks on Kaggle in this order, with the competition data attached:
 | `02_qwen_lora.ipynb` | Output of 01, Open Pool | GPU T4 x2, internet on | 4.9 hours |
 | `02b_deberta.ipynb` | Output of 01, Open Pool | GPU T4 x2, internet on | 1.4 hours |
 | `03_ensemble.ipynb` | Outputs of 01, 02 and 02b | CPU, internet off | 34 minutes |
+| `04_submission.ipynb` | Output of 02, Qwen 3 (4b) from Kaggle Models | GPU T4 x2, internet off | 8 minutes on the sample rows, under 30 minutes on the full test |
 
 ## Notes
 
