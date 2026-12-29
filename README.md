@@ -36,3 +36,7 @@ Notebooks 2, 2b and 3 also use a sample of the [Name That LLM Open Pool](https:/
 ## AI assistance
 
 Claude, an AI assistant, helped write the code, run it on Kaggle and draft the report.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The competition data and the Open Pool keep their own licenses.
