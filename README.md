@@ -9,22 +9,28 @@ This repository contains my individual part of a four-person Kaggle team project
 | | Balanced accuracy |
 |---|---|
 | Guessing | 0.056 |
-| Word, character and style features, cross-validation | 0.365 |
-| The same model on the Kaggle public test | 0.346 |
+| Word, character and style features | 0.365 |
+| The same features with outside training data | 0.447 |
+| Fine-tuned Qwen3-4B with outside training data | 0.531 |
+| **Both combined by weighted averaging** | **0.563** |
 
+These are 5-fold cross-validation scores on prompts the models did not see in training. Only the first model was also scored on the Kaggle public test: 0.346.
+
+- Outside data helped most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
+- A plain weighted average did better than stacking (0.563 against 0.548), and adding DeBERTa did not help.
 - Removing punctuation keeps 89% of the character model's score, and hiding all content words keeps 85%.
 - With only the first 30 words, about half of the score is left.
-- The provider is right 70% of the time. Models from the same provider are the hardest to tell apart.
+- The best combination names the right provider 82% of the time. Models from the same provider are the hardest to tell apart.
 
 ## Files
 
 | File | Contents |
 |---|---|
 | `REPORT.md` | Method, results and limitations |
-| `01_style_tfidf.ipynb` | All experiments in the report. Runs on a Kaggle CPU in about 16 minutes |
-| `02_qwen_lora.ipynb` | Fine-tunes Qwen3-4B with LoRA, first on outside data, then on the competition data. Training is in progress |
+| `01_style_tfidf.ipynb` | Style features and the trace-removal tests. Runs on a Kaggle CPU in about 16 minutes |
+| `02_qwen_lora.ipynb` | Fine-tunes Qwen3-4B with LoRA, first on outside data, then on the competition data. Takes about 5 hours on two T4 GPUs |
 | `02b_deberta.ipynb` | Fine-tunes DeBERTa-v3-base on the same data and folds. Balanced accuracy 0.425 in 5-fold cross-validation. On the two folds where both were trained, outside data raised it from 0.284 to 0.431 |
-| `03_ensemble.ipynb` | Combines TF-IDF, Qwen and DeBERTa by weighted averaging and by stacking. No results yet |
+| `03_ensemble.ipynb` | Combines TF-IDF, Qwen and DeBERTa by weighted averaging and by stacking. Takes about 35 minutes on a Kaggle CPU |
 | `figures/` | Charts produced by the first notebook |
 
 The notes inside the notebooks are in Thai.

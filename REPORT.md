@@ -6,10 +6,13 @@ A small authorship attribution study on 18 language models, using data from the 
 
 ## Summary
 
-- A linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test. Guessing gives 0.056.
+- The best result is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. Guessing gives 0.056.
+- Outside data mattered most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
+- Weighted averaging did better than stacking, and adding DeBERTa did not help.
+- Without outside data, a linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test.
 - Removing all punctuation lowers the score of the character model from 0.308 to 0.275. Hiding every content word lowers it to 0.263. Most of the signal survives both edits.
 - Text length matters more. With only the first 30 words, the score falls to 0.160.
-- The model names the right **provider** 70% of the time. When it is wrong, 53% of its errors stay inside the right provider, against 17.5% expected if errors were random. Telling sibling models apart is the hard part.
+- Telling sibling models apart is the hard part. The best combination names the right **provider** 82% of the time, and 59% of its errors stay inside the right provider, against 17.5% expected if errors were random.
 
 ## 1. Question
 
@@ -18,12 +21,15 @@ Language models are said to have recognizable habits, such as frequent em dashes
 1. How well can simple, explainable features identify the model behind a short text?
 2. If the obvious traces are removed, how much signal is left?
 3. When the classifier is wrong, does it confuse models from the same provider?
+4. How much do fine-tuned language models and outside data add?
+
+Sections 3 and 4 answer the first three with simple features. Section 5 answers the fourth.
 
 ## 2. Data
 
 The training set has 2,699 passages written by 18 models in answer to 150 prompts. Each model has 150 passages, except Claude Fable 5, which has 149. The models come from six providers: OpenAI (5), Anthropic (5), Google (4), ZAI (2), Qwen (1) and Moonshot AI (1).
 
-No external data was used.
+Sections 3 and 4 use only this data. Section 5 adds outside data.
 
 ## 3. Method
 
@@ -121,26 +127,114 @@ Compared with the average of the 18 models:
 
 These are averages. A single passage may not show them.
 
-## 5. Limitations
+## 5. Fine-tuned models and outside data
+
+### 5.1 Outside data
+
+The source is the [Name That LLM Open Pool](https://www.kaggle.com/datasets/crtproduction/name-that-llm-open-pool) by Carrot Production, a public collection of 482,593 texts gathered from many Kaggle data sets.
+
+1. Keep single paragraphs of 40 to 250 words from the 18 models. This leaves 474,756 texts.
+2. Draw a weighted sample, using the weights that come with the data set, and drop duplicates.
+3. Drop texts that are too close to a competition passage. Some sources may answer the same prompts, which would make the scores look better than they are. "Too close" means more similar than 99% of the competition passages are to their nearest passage from a different prompt. This removed 4,064 of 107,777 sampled texts.
+4. Keep 1,500 texts per model, 27,000 in total.
+
+### 5.2 Models
+
+| Model | Setup |
+|---|---|
+| TF-IDF + outside data | The word + char + style model from section 3, trained on the outside and competition data together |
+| Qwen3-4B | 4-bit QLoRA with rank 16 on all layers. One epoch on the outside data, then two epochs on the competition data |
+| DeBERTa-v3-base | All weights trained. Three epochs on the outside data, then three on the competition data |
+
+Learning rates and epochs were fixed in advance, and the last epoch was always used. The folds are the same as in section 3, so every prediction comes from a model that never saw the prompt in the competition data.
+
+Two ways of combining the models were compared:
+
+- **Weighted average** of the predicted probabilities.
+- **Stacking:** a logistic regression that takes the log-probabilities of every model as input.
+
+The weights and the stacking model were learned on four folds and scored on the fifth.
+
+### 5.3 How much outside data helps
+
+| Model | Competition data only | Outside data only | Outside, then competition data |
+|---|---|---|---|
+| Qwen, folds 1 and 2 | 0.368 | 0.479 | **0.523** |
+| DeBERTa, folds 1 and 2 | 0.284 | 0.431 | **0.431** |
+| Qwen, all folds | not run | 0.501 | **0.531** |
+| DeBERTa, all folds | not run | 0.421 | **0.425** |
+
+The versions without outside data were trained on two folds only, to save GPU time. The linear model rose from 0.365 to 0.447 with the same outside data.
+
+### 5.4 Combining the models
+
+| Model | Balanced accuracy | 95% interval | Change from Qwen alone |
+|---|---|---|---|
+| Qwen | 0.531 | 0.511 to 0.550 | |
+| TF-IDF + outside data | 0.447 | 0.429 to 0.465 | -0.084 [-0.105, -0.063] |
+| DeBERTa | 0.425 | 0.406 to 0.445 | -0.106 [-0.129, -0.085] |
+| **Weighted: TF-IDF + outside data, Qwen** | **0.563** | 0.546 to 0.580 | +0.031 [+0.017, +0.045] |
+| Weighted: the same two and DeBERTa | 0.560 | 0.543 to 0.578 | +0.029 [+0.015, +0.043] |
+| Stacking: TF-IDF + outside data, Qwen | 0.548 | 0.529 to 0.568 | +0.017 [+0.001, +0.034] |
+| Stacking: the same two and DeBERTa | 0.541 | 0.522 to 0.563 | +0.010 [-0.006, +0.027] |
+| Weighted: TF-IDF without outside data, Qwen | 0.533 | 0.514 to 0.552 | +0.001 [-0.006, +0.010] |
+
+- **The simple features still add something.** The best average gives the linear model and Qwen equal weight, although Qwen is much stronger alone. This only works when the linear model also gets the outside data.
+- **Averaging did better than stacking.** Stacking has many more numbers to learn from about 2,160 passages, which may be why.
+- **DeBERTa did not help.** It changed the weighted score by -0.003 [-0.006, +0.000] and received a weight of 0.06.
+
+### 5.5 What is still hard
+
+| | Right provider | Errors within the right provider |
+|---|---|---|
+| TF-IDF | 70.3% | 53.2% |
+| Qwen | 81.5% | 60.6% |
+| Best combination | 82.2% | 59.3% |
+
+| Easiest models | Accuracy | Hardest models | Accuracy |
+|---|---|---|---|
+| Gemini 3.1 Pro (preview) | 0.807 | GLM-5.3 | 0.207 |
+| Claude Opus 4.6 | 0.800 | Claude Fable 5 | 0.302 |
+| Claude Opus 5 | 0.800 | GLM-5.3 Flash | 0.307 |
+| GPT-6 Astra | 0.800 | Gemini 3.7 Flash | 0.353 |
+| Qwen3.8 Max | 0.720 | GPT-5.6 Sol | 0.393 |
+
+The fine-tuned model is better at finding the provider, but telling siblings apart remains the main problem. All three models (TF-IDF with outside data, Qwen and DeBERTa) are wrong on the same 735 passages, 27% of the data.
+
+### 5.6 Comparison with other work
+
+A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) reports 0.607 from an SVM with fine-tuned 4B and 8B models trained on 150,000 to 186,000 outside texts, and more with further models. Folds and data differ, so the numbers are not directly comparable, but they suggest that more outside data and larger models would raise the score further.
+
+## 6. Limitations
 
 - The passages are single paragraphs from one data set. Results may differ for chats, social media posts, other languages, or text edited by people.
 - The experiments in 4.2 use only the character model, not the combined one.
 - Hiding content words still leaves sentence length, word order and punctuation visible, so that edit does not isolate function words alone.
 - The intervals cover the choice of prompts, but not the randomness of the fold split.
-- A 0.35 score is far too low to accuse anyone of using a certain model.
+- The 0.563 combination was the best of several that were compared on the same data, so its score may be slightly high. It has not been scored on the Kaggle test.
+- The filter for outside texts that are close to the competition data compares words. It can miss texts that answer the same prompt in different words.
+- Each fine-tuned model was trained once, with one random seed.
+- Even 0.563 is far too low to accuse anyone of using a certain model.
 
-## 6. Next steps
+## 7. Next steps
 
-1. Train a language model classifier and check whether it separates sibling models better than these features do.
-2. Add public data and measure how the score grows with its size.
+1. Train on more outside data and measure how the score grows with its size.
+2. Add a larger or different model that makes different errors, since DeBERTa did not add any gain.
 3. Test on short, informal text, closer to social media posts.
 
 ## Reproducing the results
 
-Import `01_style_tfidf.ipynb` into a Kaggle notebook, attach the competition data, turn the accelerator and internet off, and choose Save & Run All. The run took 16 minutes on a Kaggle CPU.
+Run the notebooks on Kaggle in this order, with the competition data attached:
+
+| Notebook | Also attach | Settings | Time |
+|---|---|---|---|
+| `01_style_tfidf.ipynb` | | CPU, internet off | 16 minutes |
+| `02_qwen_lora.ipynb` | Output of 01, Open Pool | GPU T4 x2, internet on | 4.9 hours |
+| `02b_deberta.ipynb` | Output of 01, Open Pool | GPU T4 x2, internet on | 1.4 hours |
+| `03_ensemble.ipynb` | Outputs of 01, 02 and 02b | CPU, internet off | 34 minutes |
 
 ## Notes
 
-- **Team:** this submission was made from an account that belongs to a Kaggle team. This report covers only this notebook. Other results of the team are not included.
+- **Team:** this is my individual part of a four-person Kaggle team project. The team's other models and results are not included.
 - **AI assistance:** Claude, an AI assistant, helped write the code, run it on Kaggle and draft this report.
-- **Data:** the competition data is licensed under CC BY-SA 4.0 and is not included here.
+- **Data:** the competition data and the Open Pool are licensed under CC BY-SA 4.0 and are not included here.
