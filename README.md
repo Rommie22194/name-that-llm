@@ -35,6 +35,8 @@ These are 5-fold cross-validation scores on prompts the models did not see in tr
 
 The notes inside the notebooks are in Thai.
 
+The same notebooks are public on Kaggle: [01](https://www.kaggle.com/code/rommie29/ntl-1-writing-style-and-tf-idf), [02](https://www.kaggle.com/code/rommie29/ntl-2-fine-tune-qwen3-4b-with-lora-code-only), [02b](https://www.kaggle.com/code/rommie29/ntl-2b-fine-tune-deberta-v3-base-code-only) and [03](https://www.kaggle.com/code/rommie29/ntl-3-ensemble-of-tf-idf-qwen-and-deberta). 01 and 03 include their results. 02 and 02b show the code only, because their output files contain competition data.
+
 ## Data
 
 The data comes from the Kaggle competition [Name That LLM](https://www.kaggle.com/competitions/name-that-llm) (CC BY-SA 4.0) and is not included here. To run the notebooks, join the competition and attach its data on Kaggle.
