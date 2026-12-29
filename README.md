@@ -2,6 +2,8 @@
 
 How much does writing style alone reveal which of 18 language models wrote a text, and what is left when the obvious traces are removed?
 
+This repository contains my individual part of a four-person Kaggle team project. All models and scores here are from my own experiments. The team's other models and results are not included.
+
 **Read the full report: [REPORT.md](REPORT.md)**
 
 | | Balanced accuracy |
