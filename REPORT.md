@@ -7,7 +7,9 @@ A small authorship attribution study on 18 language models, using data from the 
 ## Summary
 
 - The best result of the first study is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. It scored **0.516** on the Kaggle public test. Guessing gives 0.056.
-- **Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts reached **0.620** in cross-validation and **0.588** on the Kaggle public test. See section 5.9. All other results in this report are from the first study.
+- **Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts reached **0.620** in cross-validation and **0.588** on the Kaggle public test. See section 5.9.
+- **Update, January 2027:** adding a public 14B model by Siddhant Rajhans raised the Kaggle score to **0.639** (section 5.10). A specialist trained on the most confused models did not clearly help (section 5.11).
+- All results outside sections 5.9 to 5.12 are from the first study.
 - Outside data mattered most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
 - Weighted averaging did better than stacking, and adding DeBERTa did not help.
 - Without outside data, a linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test.
@@ -260,6 +262,70 @@ This run was made after the rest of the report. It changes two things at once: Q
 
 Training took 9.7 hours on two T4 GPUs. As before, the submitted model ran in 16-bit instead of 4-bit. On 900 passages, the version trained on outside data only scored 0.599 in 16-bit and 0.603 in 4-bit. The notebooks for this run are not in this repository yet.
 
+### 5.10 Adding a public 14B model
+
+The model in this section is **not mine**. Siddhant Rajhans trained a Qwen3-14B classifier and [released it](https://www.kaggle.com/datasets/siddhantrajhans/name-that-llm-pipeline-code) under Apache-2.0. It reads up to four passages that seem to answer the same prompt at once, while my models read one passage at a time. Its author states that it never saw the competition's training data.
+
+| Model | Balanced accuracy | 95% interval | Kaggle public test |
+|---|---|---|---|
+| My Qwen3-8B and TF-IDF (5.9) | 0.620 | 0.602 to 0.637 | 0.588 |
+| Public 14B alone | 0.649 | 0.631 to 0.668 | not submitted |
+| **Stacking: my two models and the public 14B** | **0.678** | 0.661 to 0.695 | **0.639** |
+
+- **The public model adds a lot:** +0.059 [+0.043, +0.074] over my two models.
+- **My Qwen3-8B still contributes.** Stacking all three is 0.020 [+0.006, +0.035] better than averaging the 14B with TF-IDF. Part of that may come from stacking itself.
+
+The score that describes my own models is still 0.588.
+
+### 5.11 A specialist for the most confused models (mostly a negative result)
+
+**Why.** The three-model combination gets 868 of the 2,699 passages wrong. Nine pairs of models, which fall into three groups, account for 422 of these errors (49%):
+
+| Group | Errors from these pairs |
+|---|---|
+| Claude Fable 5, GLM-5.3, GLM-5.3 Flash | 173 |
+| Gemini 3.6, 3.7 and 3.8 Flash | 127 |
+| GPT-5.5, GPT-5.6 Luna, Sol and Terra | 122 |
+
+**Question.** Does a model trained only to choose within these groups do this better than the general model?
+
+**Method.**
+
+1. Start from the Qwen3-8B of 5.9, as it was before it saw any competition text.
+2. Train it on 50,000 more outside texts from these 10 models (5,000 each, none of them used in 5.9), then on the competition passages of the same 10 models, with the same five folds.
+3. During training, allow only the names in the right group as answers.
+4. To combine, keep the total probability that the base system gives to each group and only change how it is shared inside the group. How much to trust the specialist is learned per group on four folds and applied to the fifth.
+
+**Result inside the groups.** Accuracy when the right group is already known:
+
+| Group | Qwen3-8B (5.9) | Specialist | Public 14B |
+|---|---|---|---|
+| Gemini Flash | 0.620 | 0.613 | 0.611 |
+| Fable and GLM | 0.488 | 0.468 | 0.494 |
+| GPT | 0.608 | **0.670** | **0.715** |
+
+**Result on all 18 models:**
+
+| Base system | Before | After | Change | Fixed / broken |
+|---|---|---|---|---|
+| My Qwen3-8B and TF-IDF | 0.622 | 0.628 | +0.006 [-0.001, +0.014] | 80 / 64 |
+| With the public 14B | 0.678 | 0.672 | -0.007 [-0.014, +0.001] | 40 / 58 |
+
+The first row starts at 0.622 and not 0.620 because it uses the fixed weight of the submitted version (0.35 for TF-IDF).
+
+- **The specialist did not clearly help either system.** Both intervals include zero. It was not submitted to Kaggle.
+- **It improved only the GPT group,** and there the public 14B is better still.
+- **More training on the same kind of text did not separate the Gemini Flash models or Fable and GLM.** All three fine-tuned models score about the same on these groups. One possible reason is that single paragraphs hold too little evidence to tell these models apart. This study does not prove that.
+- **Others found something similar.** [Siddhant Rajhans](https://www.kaggle.com/competitions/name-that-llm/discussion/767293) reports that a specialist for Gemini 3.7 and 3.8 Flash, trained on pairs of texts, and a model for GPT only also gave no useful gain.
+
+Training took 5.2 hours on two T4 GPUs.
+
+### 5.12 A rule that looks good only in cross-validation
+
+In the training data, each model answers each prompt once. A rule that never gives the same name twice within a prompt therefore raised the three-model score from 0.678 to 0.788 in a simulation with imperfect prompt groups.
+
+I did not use it. The gain depends on that structure: when I simulated prompts where models appear twice, the score went from 0.684 to 0.681. The [same author](https://www.kaggle.com/competitions/name-that-llm/discussion/767293) reports that such a rule, together with another change, lowered the Kaggle score from 0.710 to 0.697.
+
 ## 6. Limitations
 
 - The passages are single paragraphs from one data set. Results may differ for chats, social media posts, other languages, or text edited by people.
@@ -270,12 +336,13 @@ Training took 9.7 hours on two T4 GPUs. As before, the submitted model ran in 16
 - The filter for outside texts that are close to the competition data compares words. It can miss texts that answer the same prompt in different words.
 - The prompt types in 5.7 are guesses by a language model, not the real prompts.
 - Each fine-tuned model was trained once, with one random seed.
+- The groups in 5.11 were chosen from errors on the same passages that were used to score the specialist.
 - Even 0.563 is far too low to accuse anyone of using a certain model.
 
 ## 7. Next steps
 
 1. Train on more outside data and measure how the score grows with its size.
-2. Add a larger or different model that makes different errors, since DeBERTa did not add any gain.
+2. Train my own model to read several answers to the same prompt together, and measure whether this separates the Gemini Flash models better than reading one passage.
 3. Test on short, informal text, closer to social media posts.
 
 ## Reproducing the results

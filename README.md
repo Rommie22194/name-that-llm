@@ -2,7 +2,7 @@
 
 How much does writing style alone reveal which of 18 language models wrote a text, and what is left when the obvious traces are removed?
 
-This repository contains my individual part of a four-person Kaggle team project. All models and scores here are from my own experiments. The team's other models and results are not included.
+This repository contains my individual part of a four-person Kaggle team project. All models and scores here are from my own experiments, except one public model that is credited where it is used. The team's other models and results are not included.
 
 **Read the full report: [REPORT.md](REPORT.md)**
 
@@ -16,7 +16,11 @@ This repository contains my individual part of a four-person Kaggle team project
 
 These are 5-fold cross-validation scores on prompts the models did not see in training. Two of the models were also scored on the Kaggle public test: 0.346 for the first and **0.516** for the best combination.
 
-**Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts, averaged with the linear model, reached 0.620 in cross-validation and **0.588** on the Kaggle public test. See [section 5.9 of the report](REPORT.md). The points below are from the first study.
+**Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts, averaged with the linear model, reached 0.620 in cross-validation and **0.588** on the Kaggle public test. See [section 5.9 of the report](REPORT.md).
+
+Adding a public 14B model by Siddhant Rajhans raised the Kaggle score to 0.639. I also trained a specialist for the 10 most confused models. It improved the GPT group but did not clearly improve the full system. See sections 5.10 and 5.11.
+
+The points below are from the first study.
 
 - Outside data helped most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
 - A plain weighted average did better than stacking (0.563 against 0.548), and adding DeBERTa did not help.
