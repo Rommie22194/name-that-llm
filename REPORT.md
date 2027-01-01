@@ -6,7 +6,8 @@ A small authorship attribution study on 18 language models, using data from the 
 
 ## Summary
 
-- The best result is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. It scored **0.516** on the Kaggle public test. Guessing gives 0.056.
+- The best result of the first study is a balanced accuracy of **0.563** in cross-validation, from averaging a fine-tuned Qwen3-4B (0.531) with a linear model (0.447). Both used outside training data. It scored **0.516** on the Kaggle public test. Guessing gives 0.056.
+- **Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts reached **0.620** in cross-validation and **0.588** on the Kaggle public test. See section 5.9. All other results in this report are from the first study.
 - Outside data mattered most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
 - Weighted averaging did better than stacking, and adding DeBERTa did not help.
 - Without outside data, a linear model on word, character and style features identifies the right model out of 18 with a balanced accuracy of **0.365** in cross-validation and **0.346** on the Kaggle public test.
@@ -239,6 +240,25 @@ The prompts are not published, so their types come from [labels by pjmathematici
 ### 5.8 Comparison with other work
 
 A [public solution by kemalhanan](https://github.com/kemalhanan/name-that-llm) reports 0.607 from an SVM with fine-tuned 4B and 8B models trained on 150,000 to 186,000 outside texts, and more with further models. Folds and data differ, so the numbers are not directly comparable, but they suggest that more outside data and larger models would raise the score further.
+
+### 5.9 Update, January 2027: a larger model and more outside data
+
+This run was made after the rest of the report. It changes two things at once: Qwen3-8B, cut to its first 24 of 36 layers, replaces Qwen3-4B, and the outside sample grows from 27,000 to 100,800 texts (5,600 per model). The source, the filter and the folds are the same as before. The linear model was retrained on the same 100,800 texts.
+
+| Model | Balanced accuracy | 95% interval | Kaggle public test |
+|---|---|---|---|
+| Qwen3-4B, 27,000 outside texts | 0.531 | 0.511 to 0.550 | not submitted alone |
+| Qwen3-8B, 100,800 outside texts only | 0.585 | 0.567 to 0.602 | not submitted |
+| Qwen3-8B, outside, then competition data | 0.608 | 0.591 to 0.624 | not submitted alone |
+| TF-IDF, 100,800 outside texts | 0.484 | 0.464 to 0.503 | not submitted alone |
+| **Weighted: Qwen3-8B and TF-IDF** | **0.620** | 0.602 to 0.637 | **0.588** |
+
+- **The new fine-tuned model is better than the old one** by 0.076 [+0.057, +0.096]. Model size, number of layers and amount of data changed together, so this run cannot say which of them helped.
+- **The simple features still add something:** +0.012 [+0.002, +0.022] over Qwen3-8B alone. The weight was learned on four folds and scored on the fifth, as before. The submitted version gives TF-IDF a weight of 0.35.
+- **The Kaggle score rose from 0.516 to 0.588.** It is 0.032 below cross-validation. The drop was 0.047 for the earlier combination.
+- **Averaging the old Qwen3-4B with Qwen3-8B did not help** (0.606).
+
+Training took 9.7 hours on two T4 GPUs. As before, the submitted model ran in 16-bit instead of 4-bit. On 900 passages, the version trained on outside data only scored 0.599 in 16-bit and 0.603 in 4-bit. The notebooks for this run are not in this repository yet.
 
 ## 6. Limitations
 

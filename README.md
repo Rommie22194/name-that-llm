@@ -16,6 +16,8 @@ This repository contains my individual part of a four-person Kaggle team project
 
 These are 5-fold cross-validation scores on prompts the models did not see in training. Two of the models were also scored on the Kaggle public test: 0.346 for the first and **0.516** for the best combination.
 
+**Update, January 2027:** a later run with Qwen3-8B and 100,800 outside texts, averaged with the linear model, reached 0.620 in cross-validation and **0.588** on the Kaggle public test. See [section 5.9 of the report](REPORT.md). The points below are from the first study.
+
 - Outside data helped most. On the two folds where both versions were trained, it raised Qwen from 0.368 to 0.523.
 - A plain weighted average did better than stacking (0.563 against 0.548), and adding DeBERTa did not help.
 - Removing punctuation keeps 89% of the character model's score, and hiding all content words keeps 85%.
