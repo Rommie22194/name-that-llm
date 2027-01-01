@@ -260,7 +260,7 @@ This run was made after the rest of the report. It changes two things at once: Q
 - **The Kaggle score rose from 0.516 to 0.588.** It is 0.032 below cross-validation. The drop was 0.047 for the earlier combination.
 - **Averaging the old Qwen3-4B with Qwen3-8B did not help** (0.606).
 
-Training took 9.7 hours on two T4 GPUs. As before, the submitted model ran in 16-bit instead of 4-bit. On 900 passages, the version trained on outside data only scored 0.599 in 16-bit and 0.603 in 4-bit. The notebooks for this run are not in this repository yet.
+Training took 9.7 hours on two T4 GPUs. As before, the submitted model ran in 16-bit instead of 4-bit. On 900 passages, the version trained on outside data only scored 0.599 in 16-bit and 0.603 in 4-bit. The notebooks are `07_qwen8b_100k.ipynb`, `08_blend_8b.ipynb` and `09_submission_8b.ipynb`.
 
 ### 5.10 Adding a public 14B model
 
@@ -275,7 +275,7 @@ The model in this section is **not mine**. Siddhant Rajhans trained a Qwen3-14B 
 - **The public model adds a lot:** +0.059 [+0.043, +0.074] over my two models.
 - **My Qwen3-8B still contributes.** Stacking all three is 0.020 [+0.006, +0.035] better than averaging the 14B with TF-IDF. Part of that may come from stacking itself.
 
-The score that describes my own models is still 0.588.
+The score that describes my own models is still 0.588. The comparison is in `10_blend_14b.ipynb`. The submission notebook is not in this repository, because it contains code adapted from other authors.
 
 ### 5.11 A specialist for the most confused models (mostly a negative result)
 
@@ -318,7 +318,7 @@ The first row starts at 0.622 and not 0.620 because it uses the fixed weight of 
 - **More training on the same kind of text did not separate the Gemini Flash models or Fable and GLM.** All three fine-tuned models score about the same on these groups. One possible reason is that single paragraphs hold too little evidence to tell these models apart. This study does not prove that.
 - **Others found something similar.** [Siddhant Rajhans](https://www.kaggle.com/competitions/name-that-llm/discussion/767293) reports that a specialist for Gemini 3.7 and 3.8 Flash, trained on pairs of texts, and a model for GPT only also gave no useful gain.
 
-Training took 5.2 hours on two T4 GPUs.
+Training took 5.2 hours on two T4 GPUs. The notebook is `13_specialist.ipynb`.
 
 ### 5.12 A rule that looks good only in cross-validation
 
@@ -357,6 +357,11 @@ Run the notebooks on Kaggle in this order, with the competition data attached:
 | `03_ensemble.ipynb` | Outputs of 01, 02 and 02b | CPU, internet off | 34 minutes |
 | `04_submission.ipynb` | Output of 02, Qwen 3 (4b) from Kaggle Models | GPU T4 x2, internet off | 8 minutes on the sample rows, under 30 minutes on the full test |
 | `05_prompt_errors.ipynb` | Outputs of 01, 02 and 03, and the [reconstructed prompts](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed) | CPU, internet off | 1 minute |
+| `07_qwen8b_100k.ipynb` | Outputs of 01 and 02, Open Pool | GPU T4 x2, internet on | 9.7 hours |
+| `08_blend_8b.ipynb` | Output of 07 | CPU, internet off | 1.4 hours |
+| `09_submission_8b.ipynb` | Output of 07, Qwen 3 (8b) from Kaggle Models | GPU T4 x2, internet off | 31 minutes on the sample rows |
+| `10_blend_14b.ipynb` | Outputs of 07 and 08, [14B predictions](https://www.kaggle.com/datasets/siddhantrajhans/name-that-llm-pipeline-code) | CPU, internet off | 1 minute |
+| `13_specialist.ipynb` | Outputs of 07 and 08, Open Pool, 14B predictions | GPU T4 x2, internet on | 5.2 hours |
 
 ## Notes
 

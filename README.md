@@ -40,17 +40,22 @@ The points below are from the first study.
 | `03_ensemble.ipynb` | Combines TF-IDF, Qwen and DeBERTa by weighted averaging and by stacking. Takes about 35 minutes on a Kaggle CPU |
 | `04_submission.ipynb` | Applies the best combination to the Kaggle test set. Needs two T4 GPUs |
 | `05_prompt_errors.ipynb` | Shows which texts and prompts the best combination gets wrong. Runs on a Kaggle CPU in about a minute |
+| `07_qwen8b_100k.ipynb` | Fine-tunes Qwen3-8B (first 24 layers) on 100,800 outside texts, then on the competition data. Takes 9.7 hours on two T4 GPUs |
+| `08_blend_8b.ipynb` | Trains the linear model on the same outside texts and averages it with Qwen3-8B. Runs on a Kaggle CPU in about 1.4 hours |
+| `09_submission_8b.ipynb` | Applies that combination to the Kaggle test set (0.588). Needs two T4 GPUs |
+| `10_blend_14b.ipynb` | Measures what a public 14B model by Siddhant Rajhans adds. Runs on a Kaggle CPU in about a minute |
+| `13_specialist.ipynb` | Trains the specialist for the 10 most confused models. Takes 5.2 hours on two T4 GPUs |
 | `figures/` | Charts produced by the first notebook |
 
-The notes inside the notebooks are in Thai.
+The notes inside the notebooks are in Thai. Numbers 06, 11 and 12 are missing: 06 and 12 were small tests, and 11, which made the 0.639 submission, contains code adapted from other authors.
 
-The same notebooks are public on Kaggle: [01](https://www.kaggle.com/code/rommie29/ntl-1-writing-style-and-tf-idf), [02](https://www.kaggle.com/code/rommie29/ntl-2-fine-tune-qwen3-4b-with-lora-code-only), [02b](https://www.kaggle.com/code/rommie29/ntl-2b-fine-tune-deberta-v3-base-code-only) and [03](https://www.kaggle.com/code/rommie29/ntl-3-ensemble-of-tf-idf-qwen-and-deberta). 01 and 03 include their results. 02 and 02b show the code only, because their output files contain competition data.
+The same notebooks are public on Kaggle: [01](https://www.kaggle.com/code/rommie29/ntl-1-writing-style-and-tf-idf), [02](https://www.kaggle.com/code/rommie29/ntl-2-fine-tune-qwen3-4b-with-lora-code-only), [02b](https://www.kaggle.com/code/rommie29/ntl-2b-fine-tune-deberta-v3-base-code-only), [03](https://www.kaggle.com/code/rommie29/ntl-3-ensemble-of-tf-idf-qwen-and-deberta), [04](https://www.kaggle.com/code/rommie29/ntl-4-submission-tf-idf-and-qwen3-4b-code-only), [05](https://www.kaggle.com/code/rommie29/ntl-5-which-texts-and-prompts-fail-code-only), [07](https://www.kaggle.com/code/rommie29/ntl-7-fine-tune-qwen3-8b-with-lora-code-only), [08](https://www.kaggle.com/code/rommie29/ntl-8-blend-qwen3-8b-and-tf-idf-code-only), [09](https://www.kaggle.com/code/rommie29/ntl-9-submission-qwen3-8b-tf-idf-code-only), [10](https://www.kaggle.com/code/rommie29/ntl-10-add-a-public-14b-model-code-only) and [13](https://www.kaggle.com/code/rommie29/ntl-13-specialist-for-similar-llms-code-only). 01 and 03 include their results. The others show the code only, because their output files can contain competition data.
 
 ## Data
 
 The data comes from the Kaggle competition [Name That LLM](https://www.kaggle.com/competitions/name-that-llm) (CC BY-SA 4.0) and is not included here. To run the notebooks, join the competition and attach its data on Kaggle.
 
-Notebooks 2, 2b, 3 and 4 also use a sample of the [Name That LLM Open Pool](https://www.kaggle.com/datasets/crtproduction/name-that-llm-open-pool) by Carrot Production (CC BY-SA 4.0), which is not included either. Notebook 5 uses the [reconstructed prompts](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed) by pjmathematician (CC BY-SA 4.0).
+Notebooks 2, 2b, 3, 4, 7, 8, 9 and 13 also use a sample of the [Name That LLM Open Pool](https://www.kaggle.com/datasets/crtproduction/name-that-llm-open-pool) by Carrot Production (CC BY-SA 4.0), which is not included either. Notebook 5 uses the [reconstructed prompts](https://www.kaggle.com/datasets/pjmathematician/ntl-train-prompts-reconstructed) by pjmathematician (CC BY-SA 4.0). Notebooks 10 and 13 use [predictions of a 14B model](https://www.kaggle.com/datasets/siddhantrajhans/name-that-llm-pipeline-code) by Siddhant Rajhans (Apache-2.0).
 
 ## AI assistance
 
